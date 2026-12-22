@@ -29,3 +29,57 @@
 .mn-flow details>p{margin:6px 0}
 .mn-flow #mn-prompt{background:white;white-space:pre-wrap}
 @media (max-width:520px){.mn-flow button.mq-primary{width:100%}.mn-flow .mn-why{padding:12px}}
+
+.mn-flow{padding-top:6px}
+.mn-flow .mn-why{padding:10px 16px}
+.mn-flow .mn-why summary{color:#00594f}
+.mn-setup{background:#f4f7fb;padding:16px;border-radius:14px}
+.mn-setup fieldset,.mn-setup label{min-width:0;display:block;margin:0;padding:0;border:0}
+.mn-setup legend,.mn-setup label{font-weight:800;font-size:14px;line-height:22px}
+.mn-setup small{color:#536b81;font-weight:500;font-size:12px;margin-left:5px}
+.mn-target,.mn-format{display:grid;align-items:end;gap:12px 22px;margin-bottom:14px}
+.mn-target{grid-template-columns:minmax(0,3fr) minmax(145px,1fr)}
+.mn-format{grid-template-columns:minmax(250px,1fr) minmax(0,1fr)}
+.mn-picks,#mn-mix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mn-picks{margin-top:6px}
+.mn-grades{grid-template-columns:repeat(7,minmax(0,1fr))}
+.mn-setup #mn-mix{grid-template-columns:1fr 1fr;gap:12px}
+.mn-setup #mn-mix[hidden]{display:none}
+.mn-flow .mn-setup :is(input[type=number],button){height:42px;box-sizing:border-box;background:white;font-size:14px;min-width:0;margin:0;padding:0 6px;border-radius:9px}
+.mn-flow .mn-setup input[type=number]{margin-top:6px;padding-inline:12px;color:#14354c;font-weight:700}
+.mn-flow .mn-setup button[aria-pressed=true]{background:#1756c6;color:#fff;border-color:#1756c6}
+.mn-flow .mn-setup textarea{margin:6px 0 0;background:white;line-height:1.65;min-height:98px}
+.mn-flow .mn-setup textarea::placeholder{color:#667489;opacity:1}
+.mn-setup #mn-plan-note{font-weight:750;font-size:13px;margin-top:8px}
+.mn-setup #mn-plan-note:not(.mq-error){color:#125499}
+.mn-setup>.mq-line{margin-top:12px}
+.mn-setup :focus-visible{outline:3px solid #159d8e;outline-offset:2px}
+@media(max-width:820px){
+ .mn-target{grid-template-columns:1fr}
+ .mn-target label{max-width:240px}
+ .mn-format{grid-template-columns:1fr 1fr}
+ .mn-flow .mn-setup textarea{min-height:12em}
+}
+@media(max-width:630px){
+ .mn-setup{padding:12px}
+ .mn-format{grid-template-columns:1fr}
+ .mn-grades{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mn-flow .mn-setup button{font-size:13px;padding:0 2px}
+ .mn-flow .mn-setup textarea{min-height:16em;font-size:13px;padding:8px}
+ .mn-flow .mq-banner h2{font-size:20px}
+}
+@media(max-width:380px){.mn-flow .mn-setup textarea{min-height:21em}}
+.mn-flow .mn-instructions h3{margin:0}
+.mn-flow .mn-instructions{gap:3px 16px}
+@media(min-width:821px) and (max-height:850px){
+ .mn-flow{padding-block:3px 12px}
+ .mn-flow .mq-banner,.mn-flow article{margin:7px 0;padding:10px 16px}
+ .mn-flow .mq-banner>p{margin-top:1px}
+ .mn-flow .mn-why{padding:6px 16px}
+ .mn-flow .mn-setup{padding:9px 14px}
+ .mn-flow .mn-target,.mn-flow .mn-format{margin-bottom:7px}
+ .mn-flow .mn-scope{padding:6px 10px;font-size:13px}
+ .mn-flow .mn-setup textarea{padding-block:6px;min-height:86px}
+ .mn-flow article>*+*{margin-top:7px}
+ .mn-flow .mq-primary{padding-block:8px}
+}

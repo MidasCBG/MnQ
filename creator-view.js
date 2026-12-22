@@ -17,7 +17,7 @@
    if(k==='menu')return mkMenu(c);
    const box=body=>`<div class="page-shell mk-work space-y-4">${mkHeader()}${body}</div>`;
    if(k==='bank')return box(mkBank());
-   if(k==='ai')return box(cqPanel());
+   if(k==='manual'&&maker.collect)return box(mkWrite());
    if(k==='mix')return box(mkMix());
    if(k==='files')return box(mqOpenPanel()+`<div class="mk-box">           <div class="fluid-columns gap-4 pt-2 border-t border-slate-100">
              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">

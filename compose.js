@@ -1,13 +1,11 @@
 // 출제 요청 해석. 수량은 전체 희망 수이며 한 번의 처리량과 구분한다.
-const cqExample='예) 4학년이 풀 수 있는 동물 퀴즈를 OX 5개, 4지선다 5개 만들어 줘.\n예) 6학년 학생에게 적합한 상식과 넌센스 문제를 OX로 10개, 4지선다로 5개 만들어 줘.';
-let cqText='',cqNote='';
+const cqExample='예) 4학년이 풀 수 있는 동물 퀴즈를 OX 5개, 4지선다 5개 만들어 줘.\n예) 6학년 학생에게 적합한 상식과 넌센스 문제를 OX로 10개, 4지선다로 5개 만들어 줘.\n예) 초등 수학 원의 넓이, 원주율은 3.14로 계산해 줘.';
 function cqParse(input){
   const s=input.normalize('NFKC').replace(/(\d),(?=\d{3}(?!\d))/g,'$1').trim();
   const names={'한':1,'두':2,'세':3,'네':4,'다섯':5,'여섯':6,'일곱':7,'여덟':8,'아홉':9,'열':10,'스무':20,'스물':20,'이십':20,'서른':30,'마흔':40,'쉰':50,'백':100};
   const clean=s.replace(/(?:^|\s)(스무|스물|이십|서른|마흔|다섯|여섯|일곱|여덟|아홉|쉰|한|두|세|네|열|백)\s*(?=개|문제|문항)/g,(_,x)=>' '+names[x]);
   const num=/([+-]?\d+(?:\.\d+)?)\s*(?:개|문항|문제|퀴즈)/g;
   const found=Array.from(clean.matchAll(num));
-  const grade=Number(s.match(/(?:초등학교\s*|초등\s*|초\s*)?([1-6])\s*학년|초등?\s*([1-6])(?!\d)/)?.slice(1).find(Boolean)||6);
   const subject=s.match(/사회|과학|수학|국어|영어|미술|체육|음악|도덕|실과|역사|지리/)?.[0]||'자유 주제';
   const isOX=/[oO○]\s*[/·]?\s*[xX×]|참거짓/.test(s);
   const is4=/[4사]\s*지\s*선다|객관식|4선지/.test(s);
@@ -15,8 +13,9 @@ function cqParse(input){
   const ox=clean.match(/(?:ox|o\/x)\s*(?:로\s*)?(?:문제|문항|퀴즈)?\s*(\d+)\s*(?:개|문항|문제)/i);
   const four=clean.match(/(?:[4사]\s*지\s*선다형?|객관식)\s*(?:로\s*)?(?:문제|문항|퀴즈)?\s*(\d+)\s*(?:개|문항|문제)/);
   const split=ox&&four?[Number(ox[1]),Number(four[1])]:null;
-  const count=split?split[0]+split[1]:Number(found.at(-1)?.[1]??clean.match(/(?:문항|퀴즈|문제)\s*(?:수)?\s*[:=]?\s*(\d+)(?!\d|\s*지)/)?.[1]??5);
-  return {s,count,grade,subject,kind,split,explicit:!!found.length};
+  const countHint=found.at(-1)?.[1]??clean.match(/(?:문항|퀴즈|문제)\s*(?:수)?\s*[:=]?\s*(\d+)(?!\d|\s*지)/)?.[1];
+  const count=split?split[0]+split[1]:Number(countHint??10);
+  return {s,count,subject,kind,split,specified:isOX||is4||/혼합|섞어/.test(s),explicit:countHint!==undefined};
 }
 function cqKind(p,i){
   if(p.split)return i<p.split[0]?'OX':'4지선다';
@@ -30,41 +29,6 @@ function cqShuffle(arr){
   return out;
 }
 function cqKey(q){return mqKey(q).replace(/[.?!。？！'"“”‘’]/g,'')}
-function cqPanel(){
- const h=escapeHtml;
- const note=`<div id="cq-feedback" role="status" tabindex="-1">${h(cqNote)}</div>`;
- return `<section class="cq" aria-labelledby="cq-heading">
-  <div class="cq-heading"><h3 id="cq-heading">${mqIcon('spark')}${mqLabel.ai}</h3></div>
-  <label for="cq-entry">어떤 문제를 만들까요?</label>
-  <textarea id="cq-entry" rows="4" oninput="cqChange(this.value)" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){event.preventDefault();cqToGemini()}" placeholder="${h(cqExample)}">${h(cqText)}</textarea>
-  ${note}
-  <div class="cq-line" id="cq-start">
-    <button class="cq-go mn-launch" type="button" onclick="cqToGemini()">${mqLabel.aiNext} ${mqIcon('next')}</button>
-  </div>
-  <p>요청문을 복사해 Gemini에서 전송한 뒤 답변을 가져와요. 학생 개인정보는 입력하지 마세요.</p>
- </section>`;
-}
-function cqChange(value){
-  cqText=value;cqNote='';
-  const f=document.getElementById('cq-feedback');if(f)f.textContent='';
-}
-
-function cqTell(msg){
-  cqNote=msg;const node=document.getElementById('cq-feedback');
-  if(node)node.textContent=msg;
-}
-function cqPlan(){
-  const p=cqParse(cqText);
-  if(!p.s)return cqTell('위 입력란에 출제할 주제를 먼저 적어 주세요.');
-  if(!Number.isSafeInteger(p.count)||p.count<=0)return cqTell('문항 수를 1 이상의 정수로 입력해 주세요.');
-  if(mnPrivate(p.s))return cqTell('개인 정보로 보이는 내용을 지운 뒤 다시 시도하세요.');
-  return p;
-}
-function cqToGemini(){
-  if(!cqText.trim())return mnOpen();
-  const p=cqPlan();if(!p)return;
-  mnOpen(false,p);
-}
 const cqPages=new WeakMap();
 function cqPageStart(c){
  const list=c.draftQuestions;
@@ -88,7 +52,7 @@ const mqSubjects=['국어','사회','수학','과학','영어','실과','체육'
 const mqMethods={
  bank:['무브앤퀴즈 제공 문제','학년과 과목을 골라 바로 출제해요.','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14M6 9l2 .4M16 9.4l2-.4','#2356bd','#e1edff'],
  files:['파일 열기','엑셀이나 퀴즈 파일을 불러와요.','M3 18V5a1 1 0 0 1 1-1h5l2 3h9v3M3 19l3-9h16l-3 9H3Z','#08745e','#dcf6ed'],
- mix:['문제 모아 섞기','앱 문제, Gemini, 파일에서 골라 한 퀴즈로 만들어요.','M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3','#923d07','#ffeed5'],
+ mix:['문제 모아 섞기','직접 쓴 문제와 여러 곳에서 가져온 문제를 섞어요.','M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2q3 0 5-4m4-5q2-3 4-3h3m-3-3 3 3-3 3','#923d07','#ffeed5'],
  ai:['Gemini로 만들기','원하는 주제로 AI에 출제를 요청해요.','M10 4q0 8 8 8-8 0-8 9 0-9-8-9 8 0 8-8ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5','#7042c1','#f0e8ff'],
  manual:['직접 작성','질문과 보기, 정답을 직접 입력해요.','M4 16 16 4l4 4L8 20l-5 1ZM13 7l4 4M13 20h8','#a63659','#fce6ef'],
  practice:['지문으로 초안 만들기','붙여넣은 글을 한 문장씩 나눠 편집해요.','M4 3h12l4 4v14H4ZM14 3v6h6M8 13h8m-8 4h5','#14687c','#ddf4f8']
@@ -101,8 +65,8 @@ function mkGo(page,collect=false){
  if(mqReview||mnAssist)return;
  maker.page=page;maker.collect=collect;
  if(page==='practice')state.creator.mainMode='practice';
- if(page==='manual')state.creator.mainMode='manual';
- if(page==='ai')cqNote='';
+ if(page==='manual'&&!collect)state.creator.mainMode='manual';
+ if(page==='ai')return mnOpen();
  render();
  const box=document.getElementById('mk-heading');
  box?.focus({preventScroll:true});box?.scrollIntoView({block:'nearest'});
@@ -265,7 +229,7 @@ function mkReviewQuiz(q,source){
  mqStart(q.questions.map((v,i)=>mqItem(mqRow(v),(i+1)+'번')),q.title||'작성 중인 문제');
  mqReview.quizTags={grade:q.grade,categories:q.categories};mqReview.origin=source;mqRefresh();
 }
-function mkAdd(p,rows,list){
+function mkAdd(p,rows,list,more=false){
  const seen=new Set(maker.groups.flatMap(g=>g.questions.map(x=>mqKey(x.question))));
  const keep=[],picked=[];
  list.forEach((q,i)=>{
@@ -273,17 +237,18 @@ function mkAdd(p,rows,list){
    if(seen.has(key))return;
    seen.add(key);keep.push(q);picked.push(rows[i]);
  });
- if(!keep.length)return showToast('이미 모은 질문이에요. 다른 문항을 선택하세요.','warning');
+ if(!keep.length){showToast('이미 모은 질문이에요. 다른 문항을 추가하세요.','warning');return false}
  const source=p.origin||({ai:'Gemini',files:'파일',bank:'무브앤퀴즈'})[maker.page]||'선택 문항';
  maker.groups.push({source,title:p.title,questions:keep,tags:p.fromBank?mkTags(picked):p.quizTags||{grade:p.assist?.grade,categories:p.assist?.parsed?[p.assist.parsed.subject]:[]}});
- mqReview=null;mkGo('mix');
+ mqReview=null;if(!more)mkGo('mix');
  showToast(keep.length+'문항을 모았어요.'+(keep.length<list.length?' 같은 질문 '+(list.length-keep.length)+'개는 제외했어요.':''),'success');
+ return true;
 }
 function mkMix(){
  const c=state.creator,n=mkSize(),h=escapeHtml;
  return `<section class="mk-box"><h3>어디에서 문제를 가져올까요?</h3>
- <p>한 곳씩 열어 원하는 문항을 선택하고 ‘모은 문제에 추가’를 누르세요. 같은 질문은 한 번만 담아요.</p>
- <div class="mk-sources">${['bank','ai','files'].map(k=>`<button onclick="mkGo('${k}',true)" data-source="${k}">${mkIcon(k)}${mqMethods[k][0]} ＋</button>`).join('')}</div>
+ <p>문제를 직접 쓰거나 원하는 문항을 골라 ‘모은 문제에 추가’를 누르세요. 같은 질문은 한 번만 담아요.</p>
+ <div class="mk-sources">${['bank','ai','files','manual'].map(k=>`<button onclick="mkGo('${k}',true)" data-source="${k}">${mkIcon(k)}${mqMethods[k][0]} ＋</button>`).join('')}</div>
  <div class="mk-inline">
  <select id="mk-saved" aria-label="이 기기 퀴즈 선택"><option value="">이 기기 보관함에서 선택</option>${state.quizzes.map((q,i)=>`<option value="${i}">${h(q.title)} (${q.questions.length}문항)</option>`).join('')}</select>
  <button class="mk-alt" onclick="mkFromShelf()">문항 고르기</button>
@@ -315,3 +280,38 @@ function mkFinish(){
  maker.groups=[];mkGo('edit');showToast('새 퀴즈가 준비됐어요. 확인한 뒤 저장하세요.','success');
 }
 
+
+// 모으기에서 쓰는 문항은 일반 편집기의 퀴즈와 분리한다.
+function mkWrite(){
+ const d=maker.writing??={kind:'OX',question:'',options:['','','',''],answers:{},explanation:'',stage:'본 문제'};
+ const h=escapeHtml,ox=d.kind==='OX';
+ const toggle=(key,value)=>`<button type="button" aria-pressed="${d[key]===value}" onclick="maker.writing.${key}='${value}';render()">${value}</button>`;
+ return `<section class="mk-box mk-write">
+ <h3>직접 쓴 문제를 모으세요</h3><p>기존에 편집하던 퀴즈는 그대로 유지돼요.</p>
+ <div class="mk-inline">
+ <fieldset><legend>문제 유형</legend><div class="mk-pills">${toggle('kind','OX')}${toggle('kind','4지선다')}</div></fieldset>
+ <fieldset><legend>단계</legend><div class="mk-pills">${toggle('stage','본 문제')}${toggle('stage','패자부활전')}</div></fieldset></div>
+ <label>질문<textarea rows="2" oninput="maker.writing.question=this.value" placeholder="${ox?'참이나 거짓으로 답할 수 있는 문장을 적으세요.':'질문과 보기 네 개를 입력하세요.'}">${h(d.question)}</textarea></label>
+ ${ox?'':`<div class="mk-answers">${d.options.map((v,i)=>`<label>보기 ${i+1}<input type="text" value="${h(v)}" oninput="maker.writing.options[${i}]=this.value"></label>`).join('')}</div>`}
+ <fieldset><legend>정답</legend><div class="mk-pills">${(ox?['O','X']:['1번','2번','3번','4번']).map((v,i)=>`<button type="button" aria-pressed="${d.answers[d.kind]===i+1}" onclick="maker.writing.answers[maker.writing.kind]=${i+1};render()">${v}</button>`).join('')}</div></fieldset>
+ <label>해설 (선택)<textarea rows="2" oninput="maker.writing.explanation=this.value">${h(d.explanation)}</textarea></label>
+ <p role="alert" tabindex="-1" id="mk-write-warning"></p>
+ <div class="mk-foot"><button class="mk-run" onclick="mkAddWritten()">모은 문제에 추가</button>
+ <button class="mk-alt" onclick="mkAddWritten(true)">추가하고 계속 작성</button></div></section>`;
+}
+function mkAddWritten(more=false){
+ const d=maker.writing;
+ if(!d||!mkCollect()||maker.page!=='manual')return;
+ const row=mqItem([d.kind,d.question,...(d.kind==='OX'?['O','X','','']:d.options),d.answers[d.kind],d.explanation,d.stage],'직접 작성','manual_mix');
+ const {q,errors}=mqInspect(row);
+ const warning=document.getElementById('mk-write-warning');
+ if(errors.length){
+   warning.textContent=errors[0];warning.focus();return;
+ }
+ if(!mkAdd({origin:'직접 작성',title:q.question},[row],[q],more))return;
+ maker.writing=null;
+ if(more){
+   maker.writing={kind:d.kind,question:'',options:['','','',''],answers:{},explanation:'',stage:d.stage};
+   mkGo('manual',true);document.querySelector('.mk-write textarea')?.focus({preventScroll:true});
+ }
+}

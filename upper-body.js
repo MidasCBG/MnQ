@@ -97,7 +97,7 @@ function bodyZones(people,count){
   return '';
 }
 function bodyWorker(){
-  const worker=new Worker('./pose-engine.js?v=1.4.3');
+  const worker=new Worker('./pose-engine.js?v=1.5.0');
   let seq=0,job=null;
   function finish(error,result){
     if(!job)return;
