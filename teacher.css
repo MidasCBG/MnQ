@@ -1,0 +1,31 @@
+.mn-flow .mn-columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.mn-flow .mn-columns>*{min-width:0}
+.mn-flow .mn-single{grid-template-columns:1fr}
+.mn-flow label{display:block}
+.mn-flow textarea,.mn-flow input[type=number]{background:#f6f9fc;border:1px solid #b6c9da;font-size:14px;font-weight:500;padding:10px 12px;border-radius:10px;display:block;width:100%;margin:6px 0;resize:vertical;white-space:pre-wrap}
+.mn-flow textarea[readonly]{color:#385065}
+.mn-flow .mn-list{max-height:36vh;overflow:auto}
+.mn-flow .mn-list label{padding:10px;border-bottom:1px solid #dbe4ee}
+.mn-flow #mn-warning:not(:empty){background:#fff3ef;border-radius:10px;padding:12px}
+.mn-flow #mn-warning:empty{display:none}
+.mn-flow hr{border-top:1px solid #dbe4ee;margin:20px 0}
+.mn-flow article>h3:first-child{margin-top:0}
+.mn-feedback{padding:10px;border-radius:8px;background:#e3f0ff;color:#15498a}
+@media(max-width:780px){.mn-flow .mn-columns{display:block}}
+
+.mn-flow .mn-why{padding:14px 18px;background:#eaf5f3;color:#123e3b;border:1px solid #b6e1d8;border-radius:16px}
+.mn-flow .mn-why strong{color:#00594f;font-size:15px}
+.mn-flow .mn-why p{margin-top:3px}
+.mn-flow .mn-step{display:flex;gap:8px;align-items:center}
+.mn-flow .mn-step span{display:inline-grid;place-items:center;width:26px;height:26px;font-size:14px;border-radius:50%;background:#123e63;color:#fff;flex-shrink:0}
+.mn-flow .mn-link{font-weight:800;color:#114f97;text-decoration:underline;text-underline-offset:3px}
+.mn-flow .mn-overview,.mn-flow .mn-scope{padding:11px 13px;border-radius:10px;background:#f0f6fa;color:#24415a}
+.mn-flow .mn-foot{font-size:13px;color:#24415a;border-radius:10px;background:#f1f6f9;padding:10px 14px}
+.mn-flow #mn-status{font-weight:700;color:#006157}
+.mn-flow #mn-answer{border:2px dashed #467998;background:#f3f9ff}
+.mn-flow #mn-answer:focus{border-style:solid;outline:2px solid #178e83}
+.mn-flow .mq-primary{padding:12px 18px;font-size:15px}
+.mn-flow kbd{font-weight:800;color:#174d7a}
+.mn-flow details>p{margin:6px 0}
+.mn-flow #mn-prompt{background:white;white-space:pre-wrap}
+@media (max-width:520px){.mn-flow button.mq-primary{width:100%}.mn-flow .mn-why{padding:12px}}
