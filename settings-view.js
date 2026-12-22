@@ -180,6 +180,7 @@
                   </div>
                 </div>
 
+                ${MnCams.ui('preview')}
                 ${g.cameraActive?`<span id="mq-count" class="rounded-lg bg-slate-900 px-2 py-1 text-sm font-bold text-white" role="status">${escapeHtml(voteText())}</span>
               <button id="mq-load" hidden onclick="retryCamera()" class="rounded-lg bg-blue-700 px-3 py-2 text-sm text-white font-bold">카메라 준비 다시 시도</button>`:''}
                 ${g.cameraActive?`<div id="mq-distance" hidden><label><input type="checkbox" ${distanceAssist?'checked':''} onchange="setDistanceAssist(this.checked)"> 거리·그늘 보정</label> <small id="mq-distance-note"></small></div><div class="mq-key">파랑은 선택, 주황은 경계, 빨강은 구역 밖입니다. 회색 ‘재확인’은 인원에서 제외됩니다.</div>`:''}

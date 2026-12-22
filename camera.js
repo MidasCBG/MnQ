@@ -1,4 +1,3 @@
-const cameraOptions=()=>({facingMode:'user',width:{ideal:1280},height:{ideal:720}});
 let cameraGeneration=0, cameraDenied=false;
     // ==========================================
     // 10. 실시간 카메라·머리 위 공중 뱃지 & 게임 루프
@@ -22,7 +21,7 @@ let cameraGeneration=0, cameraDenied=false;
     function stopGameCamera() {
       if(bodyMode.status==='loading'||state.game.detectBusy||bodyMode.status==='error')closeBodyMode();
       bodyMode.slow=0;
-      cameraGeneration++;localStep='';studentStep='';clearTimeout(frameDeadline);resetVotes();
+      MnCams.clear();cameraGeneration++;localStep='';studentStep='';clearTimeout(frameDeadline);resetVotes();
       cameraRequest=null;
       state.game.detectedHeads=[];
       state.game.detectBusy=false;
@@ -45,20 +44,21 @@ let cameraGeneration=0, cameraDenied=false;
       if(localStep==='permission')return;
       if (navigator.mediaDevices?.getUserMedia) {
         localStep='permission';
+        const generation=++cameraGeneration;
         try {
-          const generation=++cameraGeneration;
-          const stream = await navigator.mediaDevices.getUserMedia({video:cameraOptions(),audio:false});
+          const stream = await navigator.mediaDevices.getUserMedia({video:MnCams.options(),audio:false});
           if(generation!==cameraGeneration||state.route!=='settings'||state.settingsTab!=='camera'){
             stream.getTracks().forEach(t=>t.stop());return;
           }
           state.game.videoStream = stream;
-          state.game.cameraActive = true;
+          state.game.cameraActive = true;MnCams.connected(stream);
           useLocalDetector();
           render();
           initSettingsCameraPreview();
           showToast('설정 미리보기 카메라가 켜졌습니다.', 'success');
         } catch (err) {
-          localStep='';showToast('브라우저의 카메라 사용 권한과 연결 상태를 확인해 주세요.', 'warning');
+          if(generation!==cameraGeneration)return;
+          localStep='';MnCams.list();showToast('브라우저의 카메라 사용 권한과 연결 상태를 확인해 주세요.', 'warning');
         }
       }
     }
@@ -126,18 +126,18 @@ let cameraGeneration=0, cameraDenied=false;
       if (!g.videoStream && !cameraRequest) {
         const generation=cameraGeneration;
         reportCamera('permission');
-        cameraRequest = (async()=>navigator.mediaDevices.getUserMedia({video:cameraOptions(),audio:false}))()
+        cameraRequest = (async()=>navigator.mediaDevices.getUserMedia({video:MnCams.options(),audio:false}))()
           .then(stream => {
             if (generation!==cameraGeneration || state.route !== 'play' || !document.getElementById('game-video') || hasStudentWindow()) {
               stream.getTracks().forEach(track => track.stop());
               return;
             }
             g.videoStream = stream;
-            g.cameraActive = true;
+            g.cameraActive = true;MnCams.connected(stream);
             useLocalDetector();
           }).catch(() => {
             if(generation!==cameraGeneration)return;
-            cameraDenied=true;
+            cameraDenied=true;MnCams.list();
             g.cameraActive=false;
             reportCamera('denied');
           }).finally(() => { if(generation===cameraGeneration)cameraRequest = null; });
@@ -236,16 +236,16 @@ function syncCameraOverlay(){
  const g=state.game,remote=state.route==='play'&&hasStudentWindow(),playing=state.route==='play';
  const step=remote?studentStep||'permission':localStep||'permission';
  const error=['failed','denied','stalled'].includes(step);
- const show=playing?g.phase==='ready':g.cameraActive&&!error;
+ const show=playing?(g.phase==='ready'||MnCams.waiting()):g.cameraActive&&!error;
  const key=show&&Object.hasOwn(cameraMessages,step)?step+(remote?'Remote':''):'';
  if(el.dataset.step===key)return;
  el.dataset.step=key;el.hidden=!key;
  if(!key){el.replaceChildren();return}
  const tip=step==='failed'?'인터넷 연결과 학교 네트워크의 다운로드 허용 여부를 확인해 주세요.':
-  '브라우저의 카메라 권한과 다른 앱에서 사용 중인지 확인해 주세요.';
+  '카메라 연결과 권한을 확인하거나 교사 화면 위에서 다른 카메라를 선택하세요.';
  const retry=remote?'전자칠판용 창에서 다시 시도해 주세요.':
   '<button onclick="retryCamera()">다시 시도</button>'+
-  (!g.survival?'<button class="manual" onclick="continueManually()">교사 판정으로 시작</button>':'');
+  (!g.survival?'<button class="manual" onclick="continueManually()">'+(g.phase==='ready'?'교사 판정으로 시작':'교사 판정으로 계속')+'</button>':'');
  el.innerHTML=`<div class="camera-card">
   ${error?'':'<span class="camera-ring" aria-hidden="true"></span>'}
   ${remote?'<div class="camera-remote">전자칠판용 창</div>':''}
@@ -268,7 +268,7 @@ function reportCamera(step){
  localStep=step;
  clearTimeout(frameDeadline);
  displayVotes();
- if(state.route!=='play'||state.game.phase!=='ready')return;
+ if(state.route!=='play')return;
  if(isStudentDisplayMode)window.opener?.postMessage({type:'mq-camera',token:state.game.voteToken,step},location.origin);
  else if(!hasStudentWindow())checkCameraStart();
 }

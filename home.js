@@ -9,7 +9,7 @@ function renderHomeScreen(){
      <button onclick="mkReset();navigate('creator')">${mqIcon('edit')}퀴즈 만들기</button>
     </div>
    </div>
-   <img src="./classroom.svg?v=1.4.0" alt="" width="520" height="390">
+   <img src="./classroom.svg?v=1.4.1" alt="" width="520" height="390">
  </section>`;
 }
 
@@ -25,6 +25,7 @@ function openLesson(id=state.selectedQuizId,drive=false){
   <header><h2 id="lesson-title">수업 준비</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="수업 준비 닫기">✕</button></header>
   <label for="lesson-quiz">퀴즈 선택</label>
   <select id="lesson-quiz" autofocus>${options(local,'이 기기',0)}${options(cloud,'Google 드라이브',local.length)}</select>
+  ${MnCams.ui('prep')}
   <fieldset><legend>진행 방식</legend>
    <div class="lesson-modes">
     <label><input type="radio" name="mode" value="normal" checked><b>일반 퀴즈</b><small>모두 끝까지 참여해요.</small></label>
@@ -49,11 +50,11 @@ function openLesson(id=state.selectedQuizId,drive=false){
  };
  form.querySelector('.student-launch').onclick=()=>{
    openStudentWindow();
-   form.querySelector('[role=status]').textContent=hasStudentWindow()?'전자칠판용 창을 열었어요.':'팝업을 허용한 뒤 다시 눌러 주세요.';
+   form.querySelector('.lesson-board [role=status]').textContent=hasStudentWindow()?'전자칠판용 창을 열었어요.':'팝업을 허용한 뒤 다시 눌러 주세요.';
  };
  form.onsubmit=e=>{
    e.preventDefault();
-   const idx=Number(form.querySelector('select').value),chosen=all[idx];
+   const idx=Number(form.querySelector('#lesson-quiz').value),chosen=all[idx];
    const count=total.disabled?0:total.valueAsNumber;
    if(!chosen||(!total.disabled&&(!Number.isInteger(count)||count<1||count>39)))return;
    dlg.close();
@@ -63,7 +64,7 @@ function openLesson(id=state.selectedQuizId,drive=false){
    if(state.route!=='library')navigate('library');
    MnDrive.open(i,true,count);
  };
- dlg.showModal();
+ dlg.showModal();MnCams.mount();
 }
 
     function renderLibraryScreen(){

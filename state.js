@@ -255,7 +255,7 @@
       const reveal=['revealed','finished','all_eliminated_alert'].includes(g.phase);
       const questions=state.route==='play' ? getActivePlayableQuestions(active).map((q,i)=>
         i===g.questionIndex ? {...q,answerIndex:reveal?q.answerIndex:-1,explanation:reveal?q.explanation:''} : {stage:q.stage}) : [];
-      studentWindow.postMessage({type:'mq-state',route:state.route,selectedQuizId:active.id,quizzes:[{id:active.id,questions}],game}, location.origin);
+      studentWindow.postMessage({type:'mq-state',camera:MnCams.snapshot(),route:state.route,selectedQuizId:active.id,quizzes:[{id:active.id,questions}],game}, location.origin);
     }
 
     function updateTimerDisplay() {
@@ -287,7 +287,7 @@
     }
 
     function runGameControl(action) {
-      if(state.game.phase==='ready')return;
+      if(state.game.phase==='ready'||MnCams.waiting())return;
       if(state.game.survival&&(action==='next'||['hold','revealed','finished'].includes(state.game.phase)))return;
       if (isStudentDisplayMode) {
         sendStudentCommand(action);

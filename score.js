@@ -121,7 +121,7 @@ function friendlyReason(reason){
 function voteText(){
   const g=state.game;
   if(state.route==='settings')return g.cameraActive?checkSummary():'';
-  if(g.phase==='ready')return '카메라 준비 중 · 풀이 시간은 줄어들지 않아요';
+  if(g.phase==='ready'||MnCams.waiting())return '카메라 준비 중 · 풀이 시간은 줄어들지 않아요';
   if(g.phase==='hold')return '정답 비공개 · 다시 제시 가능';
   if(g.phase==='revealed'&&g.roundResult){
     const r=g.roundResult;
@@ -219,8 +219,8 @@ function observedHead(box,vw,vh,mirror){
 async function detectFacesOnVideoFrame(video){
   const g=state.game,now=performance.now();
   if(now-lastHeadsAt>FRAME_AGE_MS){g.detectedHeads=[];clearCandidates()}
-  if(localStep==='loading'||bodyMode.status==='loading'||!g.cameraActive||!video||video.readyState<2||g.detectBusy||now-g.lastDetectAt<120||g.paused&&state.route==='play')return;
-  if(state.route==='play'&&!['ready','reading','answering','revival_intro'].includes(g.phase))return;
+  if(localStep==='loading'||bodyMode.status==='loading'||!g.cameraActive||!video||video.readyState<2||g.detectBusy||now-g.lastDetectAt<120||g.paused&&state.route==='play'&&localStep!=='warming')return;
+  if(state.route==='play'&&localStep!=='warming'&&!['ready','reading','answering','revival_intro'].includes(g.phase))return;
   if(!visionMode){
     try{g.faceDetector=new window.FaceDetector({fastMode:false,maxDetectedFaces:40});visionMode='native'}
     catch{visionMissing();return}

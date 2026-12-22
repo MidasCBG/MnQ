@@ -27,7 +27,7 @@
       else if (state.route === 'play') main.innerHTML = renderPlayScreen();
       else main.innerHTML = '<p class="p-8 text-center font-bold">전자칠판용 창입니다. 이 창을 전자칠판으로 옮긴 뒤 교사 PC에서 퀴즈를 시작하세요.</p>';
 
-      watchBoard();
+      MnCams.mount();watchBoard();
       if(!isStudentDisplayMode && ['home','library','creator'].includes(state.route))main.insertAdjacentHTML('afterbegin',storageNotice());
     }
 
@@ -36,6 +36,7 @@
       const msg = event.data;
       if (isStudentDisplayMode) {
         if (event.source !== window.opener) return;
+        if(msg.type==='mq-scan'){MnCams.list();return}
         if (msg.type === 'mq-timer') {
           const { timeLeft, revealTimeLeft, readingTimeLeft } = msg;
           Object.assign(state.game, { timeLeft, revealTimeLeft, readingTimeLeft });
@@ -45,6 +46,7 @@
           state.route = msg.route === 'play' ? 'play' : 'waiting';
           if(msg.route!=='play')cameraDenied=false;
           else if(msg.game.phase==='ready'&&state.game.voteToken!==msg.game.voteToken){stopGameCamera();cameraDenied=false;}
+          MnCams.sync(msg.camera);
           state.quizzes = msg.quizzes;
           state.selectedQuizId = msg.selectedQuizId;
           const localHudOpacity = state.game.hudOpacity;
@@ -58,9 +60,10 @@
       }
 
       if (!hasStudentWindow() || event.source !== studentWindow) return;
+      if(msg.type==='mq-devices'){MnCams.receive(msg);return}
       if(msg.type==='mq-people'){receivePeople(msg);return}
       if(msg.type==='mq-camera'){
-        if(state.route==='play'&&state.game.phase==='ready'&&state.game.voteToken===msg.token&&
+        if(state.route==='play'&&state.game.voteToken===msg.token&&
            (Object.hasOwn(cameraMessages,msg.step)||['ok','manual'].includes(msg.step))){
           studentStep=msg.step;displayVotes();checkCameraStart();
         }

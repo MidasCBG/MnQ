@@ -42,3 +42,22 @@
  #mq-start form{padding:1rem}
  .lesson-modes label{padding:.65rem .5rem}
 }
+
+.cam-pick{min-width:0;max-width:100%;font-weight:750;line-height:1.4}
+.cam-pick .cam-row{display:flex;align-items:center;gap:.45rem;min-width:0}
+.cam-pick select,#mq-start .cam-pick select{margin:0;flex:1;min-width:0;width:0;max-width:100%;background:#fff;border:1px solid #bccde3;border-radius:.65rem;padding:.53rem .62rem;font:inherit;font-weight:700;color:#14345b;text-overflow:ellipsis}
+.cam-pick button{white-space:nowrap;background:#eaf3ff;border:1px solid #c3d9f8;color:#1646a0;border-radius:.65rem;font-weight:800;font-size:.82rem;padding:.55rem .75rem}
+.cam-pick button:hover{background:#daeaff}
+.cam-pick small:not([hidden]){font-size:.8rem;display:block;line-height:1.5;margin-top:.3rem;font-weight:500}
+.cam-pick label{display:block;font-weight:800;font-size:.92rem;margin-bottom:.4rem}
+.cam-prep{margin-bottom:1rem}
+#mq-start .cam-prep small{color:#435a75}
+.cam-preview{max-width:35rem;font-size:.88rem}
+.cam-live{width:min(21rem,100%);display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.15rem .35rem;background:#edf4ff;color:#133865;border-radius:.65rem}
+.cam-live label{font-size:.8rem;white-space:nowrap;margin:0}
+.cam-live .cam-row{width:14.5rem;flex:1 1 14.5rem}
+.cam-live select,.cam-live button{font-size:.8rem;padding:.35rem .45rem;border-radius:.45rem}
+.cam-live small{flex-basis:100%;max-width:19rem}
+.cam-pick [hidden]{display:none!important}
+@media(max-height:760px){#mq-start form{padding:1rem 1.25rem}#mq-start header,#mq-start #lesson-quiz,.cam-prep{margin-bottom:.75rem}.lesson-board{margin:.6rem 0;padding-bottom:.6rem}#mq-start .lesson-go{margin-top:.65rem}}
+

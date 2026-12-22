@@ -26,6 +26,7 @@
             </div>
             ${!isStudentDisplayMode ? `
               <div class="flex flex-wrap gap-2 text-xs font-extrabold">
+                ${phase==='finished'?'':MnCams.ui('live')}
                 <button onclick="openStudentWindow()" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-white">${isTeacherMonitor ? '전자칠판용 창으로 이동' : mqLabel.student}</button>
                 <button onclick="navigate('home')" class="rounded-lg bg-slate-200 px-3 py-1.5 text-slate-900">퀴즈 종료</button>
               </div>

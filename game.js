@@ -143,7 +143,7 @@
       unlockGameAudio();
       const url = new URL(window.location.href);
       url.searchParams.set('view', 'student');
-      url.searchParams.set('ui', '1.4.0');
+      url.searchParams.set('ui', '1.4.1');
       const popup = window.open(url.toString(), 'MoveAndQuizStudentWindow', 'width=1280,height=800');
       if (!popup) {
         showToast('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해 주세요.', 'warning');
@@ -159,7 +159,7 @@
       studentWindowWatch = setInterval(() => {
         if (hasStudentWindow()) return;
         clearInterval(studentWindowWatch);
-        studentWindow = null;resetVotes();
+        studentWindow = null;studentStep='';cameraDenied=false;MnCams.clear();resetVotes();
         if (state.route === 'play') {
           render();
           initCameraAndGameLoop();
@@ -172,7 +172,7 @@
       if (state.game.timerInterval) clearInterval(state.game.timerInterval);
       const g = state.game;
       g.timerInterval = setInterval(() => {
-        if (state.route !== 'play' || g.paused) return;
+        if (state.route !== 'play' || g.paused || MnCams.waiting()) return;
         if (g.phase === 'reading') {
           if (--g.readingTimeLeft <= 0) {
             startVoteWindow();g.phase = 'answering';
