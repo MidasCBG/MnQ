@@ -75,7 +75,7 @@ const MnGuide=(()=>{
  ];
  // 화면 예시에는 시연용 데이터만 사용한다. 변경된 버튼은 같은 이름으로 다시 캡처한다.
  const sizes={"zones": [994, 426], "practice": [512, 612], "ai": [948, 355], "download": [356, 237], "camera": [708, 170], "reply": [474, 382], "copy": [543, 237], "survival": [464, 219], "controls": [567, 60], "mix": [948, 254], "check": [896, 85], "bank": [948, 586], "files": [948, 97], "login": [948, 162], "shelf": [900, 162], "correct": [906, 222], "editor": [948, 60], "other": [904, 73], "add": [948, 251], "location": [900, 105], "switch": [496, 53], "menu": [948, 482], "board": [464, 166], "tabs": [1162, 75], "send": [948, 542], "manual": [392, 49], "problem": [948, 235], "save": [896, 237], "finish": [948, 320]};
- const src=key=>'./guide-'+key+'.png?v=1.4.2';
+ const src=key=>'./guide-'+key+'.png?v=1.4.3';
  function preview(i,n,step){
    const [title,,key,alt]=step;
    if(!key)return '';
