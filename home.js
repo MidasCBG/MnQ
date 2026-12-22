@@ -9,7 +9,7 @@ function renderHomeScreen(){
      <button onclick="mkReset();navigate('creator')">${mqIcon('edit')}퀴즈 만들기</button>
     </div>
    </div>
-   <img src="./classroom.svg?v=1.4.1" alt="" width="520" height="390">
+   <img src="./classroom.svg?v=1.4.2" alt="" width="520" height="390">
  </section>`;
 }
 

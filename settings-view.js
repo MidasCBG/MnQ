@@ -12,7 +12,7 @@
               <h2 class="text-2xl sm:text-3xl theme-display-title text-slate-900">수업 설정</h2>
               <p class="text-xs text-slate-500 mt-0.5">설정은 이 브라우저에 저장됩니다. 공용 기기에서는 수업 전 설정을 확인하세요.</p>
             </div>
-            <button onclick="Object.assign(state.game, JSON.parse(JSON.stringify(DEFAULT_USER_PREFS))); saveUserGamePrefs(); render(); if(state.settingsTab==='camera') initSettingsCameraPreview(); showToast('기본 설정으로 초기화되었습니다.', 'info');" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-extrabold">
+            <button onclick="Object.assign(state.game, JSON.parse(JSON.stringify(DEFAULT_USER_PREFS))); MnCams.resetMirrors(); saveUserGamePrefs(); render(); if(state.settingsTab==='camera') initSettingsCameraPreview(); showToast('기본 설정으로 초기화되었습니다.', 'info');" class="h-10 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-extrabold">
               처음 설정으로 되돌리기
             </button>
           </div>
@@ -252,13 +252,6 @@
                     <span class="text-blue-600" data-slider-value>${formatSliderValue('headBadgeGapPx', g.headBadgeGapPx)}</span>
                   </div>
                   <input type="range" min="0" max="66" step="2" value="${g.headBadgeGapPx}" data-setting="headBadgeGapPx" aria-label="머리와 태그 사이 간격" oninput="updateSettingsSlider(this)" class="w-full" />
-                </div>
-
-                <div class="setting-row flex items-center justify-between pt-2 border-t border-slate-200/70">
-                  <span class="text-xs font-black">카메라 좌우 반전 (거울 모드)</span>
-                  <button onclick="updateGamePref('mirrorCamera', !state.game.mirrorCamera, false); render(); initSettingsCameraPreview();" class="h-8 px-3.5 rounded-xl text-xs font-extrabold ${g.mirrorCamera ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}">
-                    ${g.mirrorCamera ? '켜짐' : '꺼짐'}
-                  </button>
                 </div>
 
                 <div class="setting-row flex items-center justify-between pt-2 border-t border-slate-200/70">

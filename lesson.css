@@ -61,3 +61,19 @@
 .cam-pick [hidden]{display:none!important}
 @media(max-height:760px){#mq-start form{padding:1rem 1.25rem}#mq-start header,#mq-start #lesson-quiz,.cam-prep{margin-bottom:.75rem}.lesson-board{margin:.6rem 0;padding-bottom:.6rem}#mq-start .lesson-go{margin-top:.65rem}}
 
+
+.cam-heading{display:flex;align-items:center;justify-content:space-between;gap:.45rem;flex-wrap:wrap;margin-bottom:.35rem}
+.cam-heading label{margin:0}
+.cam-live .cam-heading{margin:0}
+.cam-flip,.cam-pick .cam-flip{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:.38rem;min-height:2.15rem;padding:.32rem .55rem;border-radius:.6rem;border:1px solid #bacce2;background:#f3f7fc;color:#234161;font-size:.83rem;font-weight:800;line-height:1.35;cursor:pointer}
+.cam-flip svg{height:1.12rem;width:1.12rem}
+.cam-flip span{font-size:.76rem;color:white;border-radius:.4rem;background:#52657e;padding:.12rem .38rem}
+.cam-flip[aria-checked=true]{background:#e7f8f4;border-color:#84cebe;color:#06584f}
+.cam-flip[aria-checked=true] span{background:#087569}
+.cam-flip:focus-visible{outline:3px solid #3075ee;outline-offset:2px}
+.cam-flip:hover{filter:brightness(.96)}
+.cam-pick .cam-flip:hover{background:#e5eef9}
+.cam-preview .cam-heading,.cam-prep .cam-heading{margin-bottom:.45rem}
+.cam-preview .cam-hint{font-size:.83rem;font-weight:500;line-height:1.5;margin:.35rem 0 0}
+.play-layout .cam-actions{align-items:center;max-width:100%}
+@media(max-width:560px){.cam-live{width:100%}.cam-flip,.cam-pick .cam-flip{font-size:.78rem;gap:.25rem;padding:.28rem .36rem}}

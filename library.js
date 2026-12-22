@@ -9,6 +9,7 @@ function loadPersistedData() {
 }
 const prefKey='mq_prefs_local_v130';
 function loadUserGamePrefs() {
+  let storedMirrors;
   try {
     let saved=localStorage.getItem(prefKey);
     if(saved===null) {
@@ -18,6 +19,7 @@ function loadUserGamePrefs() {
       saved??=localStorage.getItem('mq_user_game_prefs_guest_default');
     }
     const prefs=JSON.parse(saved||'{}');
+    storedMirrors=prefs.cameraMirrors;
     if(prefs.headBadgeGapPx===undefined && Number.isFinite(prefs.headBadgeOffsetPx) && prefs.headBadgeOffsetPx!==36)
       prefs.headBadgeGapPx=Math.min(66,Math.max(0,prefs.headBadgeOffsetPx-14));
     for(const [name,def] of Object.entries(DEFAULT_USER_PREFS)){
@@ -27,6 +29,7 @@ function loadUserGamePrefs() {
     }
     if(!Object.hasOwn(THEME_CONFIGS,state.game.theme)) state.game.theme='classic';
   } catch {}
+  MnCams.loadMirrors(storedMirrors);
   state.game.timeLeft=state.game.solveTimeSec;
   state.game.revealTimeLeft=state.game.revealMoveTimeSec;
 }
@@ -34,7 +37,7 @@ function saveUserGamePrefs() {
   if(isStudentDisplayMode)return;
   try {
     const data=Object.fromEntries(Object.keys(DEFAULT_USER_PREFS).map(k=>[k,state.game[k]]));
-    localStorage.setItem(prefKey,JSON.stringify(data));
+    localStorage.setItem(prefKey,JSON.stringify({...data,...MnCams.mirrorPrefs()}));
   } catch { showToast('설정을 저장할 수 없어 이번 화면에서만 적용합니다.','warning'); }
 }
 function storageNotice() {

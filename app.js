@@ -36,6 +36,7 @@
       const msg = event.data;
       if (isStudentDisplayMode) {
         if (event.source !== window.opener) return;
+        if(msg.type==='mq-mirror'){MnCams.applyMirror(msg);return}
         if(msg.type==='mq-scan'){MnCams.list();return}
         if (msg.type === 'mq-timer') {
           const { timeLeft, revealTimeLeft, readingTimeLeft } = msg;
@@ -78,6 +79,7 @@
         broadcastLiveSyncState();
       } else if (msg.type === 'mq-command' && state.route === 'play') {
         const { action, value } = msg;
+        if(action==='mirror'){MnCams.flip();return}
         if (action === 'pref') {
           const bounds = { solveTimeSec:[5, 90], countdownSoundStartSec:[0, 20], revealMoveTimeSec:[2, 60] };
           if (value?.key === 'autoAdvance' && typeof value.value === 'boolean') {
